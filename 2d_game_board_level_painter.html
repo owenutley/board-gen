@@ -88,6 +88,20 @@
                 <div><span class="text-slate-500">Tiles:</span> <span id="headerPlayableTiles" class="text-indigo-400 font-bold">64</span></div>
             </div>
 
+            <div class="flex items-center bg-slate-950 p-0.5 rounded-lg border border-slate-700 text-[11px]" title="Switch between Block Walls and Line (Perimeter) Walls">
+                <button id="btnWallModeBlock" class="px-2.5 py-1 rounded-md font-medium bg-indigo-600 text-white transition-all flex items-center gap-1">
+                    <i class="fa-solid fa-square text-[10px]"></i> Block Walls
+                </button>
+                <button id="btnWallModeLine" class="px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition-all flex items-center gap-1">
+                    <i class="fa-solid fa-grip-lines text-[10px]"></i> Line Walls
+                </button>
+            </div>
+
+            <button id="btnTogglePlaytest" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-600/60 text-emerald-300 flex items-center gap-1.5 transition-colors" title="Test Play Stage (T)">
+                <i class="fa-solid fa-play text-emerald-400"></i>
+                <span id="btnPlaytestText" class="hidden md:inline">Test Play</span>
+            </button>
+
             <button id="btnFocusBoardTop" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-700/60 text-indigo-300 flex items-center gap-1.5 transition-colors" title="Zoom & Center Board (F)">
                 <i class="fa-solid fa-crosshairs text-indigo-400"></i>
                 <span class="hidden md:inline">Focus Board</span>
@@ -228,6 +242,26 @@
                     <span class="text-[10px] text-slate-500">Keys [1-9]</span>
                 </div>
 
+                <!-- Block / Target Color & Portal Direction Picker -->
+                <div class="mb-2.5 p-2 rounded-lg bg-slate-950 border border-slate-800 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Block / Target Color</span>
+                        <span id="activeColorLabel" class="text-[10px] font-mono font-bold uppercase text-amber-400">orange</span>
+                    </div>
+                    <div id="colorPickerRow" class="grid grid-cols-6 gap-1.5">
+                        <!-- Color swatches injected by JS -->
+                    </div>
+                    <div class="flex items-center justify-between pt-1 border-t border-slate-800/80">
+                        <span class="text-[10px] text-slate-400">Portal Dir:</span>
+                        <div id="portalDirRow" class="flex gap-1">
+                            <button type="button" data-dir="Up" class="portal-dir-btn px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-900 border border-slate-700 text-slate-300 hover:text-white">▲</button>
+                            <button type="button" data-dir="Down" class="portal-dir-btn px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-900 border border-slate-700 text-slate-300 hover:text-white">▼</button>
+                            <button type="button" data-dir="Left" class="portal-dir-btn px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-900 border border-slate-700 text-slate-300 hover:text-white">◀</button>
+                            <button type="button" data-dir="Right" class="portal-dir-btn px-1.5 py-0.5 rounded text-[10px] font-mono bg-indigo-600 border border-indigo-400 text-white">▶</button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Units List -->
                 <div id="paletteContainer" class="space-y-1.5 mb-2 max-h-56 lg:max-h-64 overflow-y-auto pr-1">
                     <!-- Dynamic Palette Items Injected Here -->
@@ -335,9 +369,29 @@
                 </div>
             </div>
 
+            <!-- Stage Metadata & Live Validation -->
+            <div class="bg-slate-850 p-2.5 rounded-xl border border-slate-800 space-y-2">
+                <div class="grid grid-cols-2 gap-1.5">
+                    <input type="text" id="inputStageId" value="stage-1" placeholder="Stage ID" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-indigo-500">
+                    <select id="selectStageDifficulty" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-indigo-500">
+                        <option value="daily">daily</option>
+                        <option value="easy">easy</option>
+                        <option value="medium" selected>medium</option>
+                        <option value="hard">hard</option>
+                        <option value="tutorial">tutorial</option>
+                        <option value="custom">custom</option>
+                    </select>
+                </div>
+                <input type="text" id="inputStageName" value="Custom Stage" placeholder="Stage Name" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-indigo-500">
+                <div id="stageValidationBar" class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+                    <!-- Validation pills injected by JS -->
+                </div>
+            </div>
+
             <!-- Export Format Selector Tabs -->
             <div class="flex bg-slate-950 p-1 rounded-lg border border-slate-800 gap-1 overflow-x-auto text-xs">
-                <button data-format="symbols" class="fmt-tab active flex-1 py-1 px-2 rounded-md font-medium text-slate-300 hover:text-white transition-all whitespace-nowrap">Text (Sym)</button>
+                <button data-format="blockdown" class="fmt-tab active flex-1 py-1 px-2 rounded-md font-medium text-slate-300 hover:text-white transition-all whitespace-nowrap">Block Down</button>
+                <button data-format="symbols" class="fmt-tab flex-1 py-1 px-2 rounded-md font-medium text-slate-400 hover:text-white transition-all whitespace-nowrap">Text (Sym)</button>
                 <button data-format="numbers" class="fmt-tab flex-1 py-1 px-2 rounded-md font-medium text-slate-400 hover:text-white transition-all whitespace-nowrap">Text (Num)</button>
                 <button data-format="json-array" class="fmt-tab flex-1 py-1 px-2 rounded-md font-medium text-slate-400 hover:text-white transition-all whitespace-nowrap">2D Array</button>
                 <button data-format="json-project" class="fmt-tab flex-1 py-1 px-2 rounded-md font-medium text-slate-400 hover:text-white transition-all whitespace-nowrap">Project JSON</button>
@@ -481,18 +535,30 @@
     <!-- JavaScript Application Logic -->
     <script>
         // Storage Key for Local Persistence
-        const STORAGE_KEY = 'boardPainter_session_v4';
+        const STORAGE_KEY = 'boardPainter_session_v5';
+        const LEGACY_STORAGE_KEY = 'boardPainter_session_v4';
+
+        const BLOCK_COLORS = {
+            red:    { hex: '#ef4444', light: '#fca5a5', label: 'Red' },
+            orange: { hex: '#f97316', light: '#fdba74', label: 'Orange' },
+            yellow: { hex: '#eab308', light: '#fde047', label: 'Yellow' },
+            green:  { hex: '#22c55e', light: '#86efac', label: 'Green' },
+            blue:   { hex: '#3b82f6', light: '#93c5fd', label: 'Blue' },
+            purple: { hex: '#a855f7', light: '#d8b4fe', label: 'Purple' }
+        };
 
         // Unified Units Palette:
-        // Each unit occupies a single cell. Void = -1, Floor = 0, Wall = 1, Player = 2, Block = 3, Goal = 4
-        // Units with isActor=true (Player, Block, Goal) naturally sit on floor when rendered.
+        // Base terrain in grid[r][c]: Void = -1, Floor = 0, Wall = 1, Door = 5
+        // Layered units: Player = 2, Sliding Block = 3 (entityGrid), Target Zone = 4 (targetGrid), Portal = 6 (entityGrid)
         const DEFAULT_UNITS = [
-            { id: -1, name: "Void / Empty", char: "_", color: "#0c101c", isCore: true, isVoid: true, isWall: false, isActor: false },
-            { id: 0,  name: "Floor",        char: ".", color: "#24334a", isCore: true, isVoid: false, isWall: false, isActor: false },
-            { id: 1,  name: "Wall",         char: "#", color: "#64748b", isCore: false, isVoid: false, isWall: true, isActor: false },
-            { id: 2,  name: "Player",       char: "P", color: "#10b981", isCore: false, isVoid: false, isWall: false, isActor: true },
-            { id: 3,  name: "Block / Box",  char: "B", color: "#f59e0b", isCore: false, isVoid: false, isWall: false, isActor: true },
-            { id: 4,  name: "Goal",         char: "G", color: "#06b6d4", isCore: false, isVoid: false, isWall: false, isActor: true }
+            { id: -1, name: "Void / Empty",  char: "_", color: "#0c101c", isCore: true,  isVoid: true,  isWall: false, isActor: false },
+            { id: 0,  name: "Floor",         char: ".", color: "#24334a", isCore: true,  isVoid: false, isWall: false, isActor: false },
+            { id: 1,  name: "Wall",          char: "#", color: "#64748b", isCore: false, isVoid: false, isWall: true,  isActor: false },
+            { id: 5,  name: "Door",          char: "D", color: "#d97706", isCore: false, isVoid: false, isWall: false, isActor: false },
+            { id: 2,  name: "Player",        char: "P", color: "#10b981", isCore: false, isVoid: false, isWall: false, isActor: true },
+            { id: 3,  name: "Sliding Block", char: "B", color: "#f97316", isCore: false, isVoid: false, isWall: false, isActor: true },
+            { id: 4,  name: "Target Zone",   char: "G", color: "#06b6d4", isCore: false, isVoid: false, isWall: false, isActor: true },
+            { id: 6,  name: "Portal",        char: "O", color: "#a855f7", isCore: false, isVoid: false, isWall: false, isActor: true }
         ];
 
         // Flexible Workspace Dimensions (Spacious 50x50 board canvas)
@@ -501,11 +567,28 @@
         const DEFAULT_CANVAS_SIZE = 50;
         const BASE_CELL_SIZE = 28;
         
-        // Single Unified Grid [row][col] -> unit ID
-        let grid = [];
+        // Layered Grids [row][col]
+        let grid = [];        // Terrain: -1 Void, 0 Floor, 1 Wall, 5 Door
+        let targetGrid = [];  // Target Zone: null | { color }
+        let entityGrid = [];  // Entity: null | { type: 'player' } | { type: 'block', color } | { type: 'portal', color, dir }
+        let hWalls = [];      // Horizontal edge walls: (rows + 1) x cols
+        let vWalls = [];      // Vertical edge walls: rows x (cols + 1)
 
+        let wallMode = 'block'; // 'block' (tile walls) | 'line' (perimeter/maze edge walls)
         let palette = JSON.parse(JSON.stringify(DEFAULT_UNITS));
-        let activeTileId = 0; // Default to Floor for easy painting
+        let activeTileId = 3; // Default to Sliding Block
+        let activeBlockColor = 'orange';
+        let activePortalDir = 'Right';
+
+        let stageMeta = {
+            id: 'stage-1',
+            name: 'Custom Stage',
+            difficulty: 'medium'
+        };
+
+        // Built-in Ice-Slide Playtest State
+        let isPlaytesting = false;
+        let playtestState = null;
 
         let activeTool = 'brush'; // 'brush', 'eraser', 'bucket', 'picker', 'hand'
         let eraseTargetId = -1; // Default delete/erase sets cell to Void (-1)
@@ -513,7 +596,7 @@
         let showGridLines = true;
         let showBboxOutline = true;
         let cropPadding = 1; // 0 = tightest, 1 = 1-tile void border, 'none' = full canvas
-        let exportFormat = 'symbols';
+        let exportFormat = 'blockdown';
         let includeLegend = true;
 
         // Virtual 2D Camera Navigation State
@@ -527,6 +610,8 @@
 
         // Hover Ghost Indicator
         let hoverCell = null;
+        let hoverEdge = null;
+        let lastPaintedEdge = null;
 
         // History Stacks
         let undoStack = [];
@@ -569,30 +654,75 @@
             ctx.scale(dpr, dpr);
         }
 
-        // Initialize Flexible Canvas with Single Grid
+        function createEmptyEdgeWalls(rCount, cCount) {
+            return {
+                h: Array.from({ length: rCount + 1 }, () => Array(cCount).fill(false)),
+                v: Array.from({ length: rCount }, () => Array(cCount + 1).fill(false))
+            };
+        }
+
+        function hasAnyLineWalls() {
+            for (let r = 0; r <= rows; r++) {
+                if (hWalls[r] && hWalls[r].some(Boolean)) return true;
+            }
+            for (let r = 0; r < rows; r++) {
+                if (vWalls[r] && vWalls[r].some(Boolean)) return true;
+            }
+            return false;
+        }
+
+        function setWallMode(mode) {
+            wallMode = mode === 'line' ? 'line' : 'block';
+            const btnBlock = document.getElementById('btnWallModeBlock');
+            const btnLine = document.getElementById('btnWallModeLine');
+            if (wallMode === 'line') {
+                btnLine.classList.add('bg-indigo-600', 'text-white');
+                btnLine.classList.remove('text-slate-400');
+                btnBlock.classList.remove('bg-indigo-600', 'text-white');
+                btnBlock.classList.add('text-slate-400');
+                showToast("Line Wall Mode: Select Wall (#) and click/drag grid edges", "info");
+            } else {
+                btnBlock.classList.add('bg-indigo-600', 'text-white');
+                btnBlock.classList.remove('text-slate-400');
+                btnLine.classList.remove('bg-indigo-600', 'text-white');
+                btnLine.classList.add('text-slate-400');
+                showToast("Block Wall Mode: Paint full square wall tiles", "info");
+            }
+            hoverEdge = null;
+            redrawCanvas();
+            updateExportOutput();
+            triggerAutoSave();
+        }
+
+        // Initialize Flexible Canvas with Layered Grids
         function initFreshFlexibleCanvas(newC, newR, createStarterRoom = false) {
             cols = newC;
             rows = newR;
             grid = Array.from({ length: rows }, () => Array(cols).fill(-1));
+            targetGrid = Array.from({ length: rows }, () => Array(cols).fill(null));
+            entityGrid = Array.from({ length: rows }, () => Array(cols).fill(null));
+            const edges = createEmptyEdgeWalls(rows, cols);
+            hWalls = edges.h;
+            vWalls = edges.v;
 
             if (createStarterRoom) {
-                // Centered 8x8 starter room
+                // Centered 9x9 starter room for Block Down
                 const startR = Math.floor(rows / 2) - 4;
                 const startC = Math.floor(cols / 2) - 4;
-                for (let r = 0; r < 8; r++) {
-                    for (let c = 0; c < 8; c++) {
+                for (let r = 0; r < 9; r++) {
+                    for (let c = 0; c < 9; c++) {
                         const gr = startR + r;
                         const gc = startC + c;
-                        if (r === 0 || r === 7 || c === 0 || c === 7) {
+                        if (r === 0 || r === 8 || c === 0 || c === 8) {
                             grid[gr][gc] = 1; // Wall
                         } else {
                             grid[gr][gc] = 0; // Floor
                         }
                     }
                 }
-                grid[startR + 2][startC + 2] = 2; // Player
-                grid[startR + 4][startC + 4] = 3; // Block
-                grid[startR + 5][startC + 5] = 4; // Goal
+                entityGrid[startR + 2][startC + 2] = { type: 'player' };
+                entityGrid[startR + 4][startC + 2] = { type: 'block', color: 'orange' };
+                targetGrid[startR + 4][startC + 6] = { color: 'orange' };
             }
 
             document.getElementById('headerCanvasSize').innerText = `${cols}x${rows}`;
@@ -601,14 +731,17 @@
             triggerAutoSave();
         }
 
-        // Calculate Minimum Viable Board Bounding Box (All Non-Void Tiles)
+        // Calculate Minimum Viable Board Bounding Box (All Non-Void Tiles & Edge Walls)
         function getBoardBoundingBox() {
             let minR = rows, maxR = -1, minC = cols, maxC = -1;
             let count = 0;
 
             for (let r = 0; r < rows; r++) {
                 for (let c = 0; c < cols; c++) {
-                    if (grid[r] && grid[r][c] !== -1) {
+                    const hasContent = (grid[r] && grid[r][c] !== -1) ||
+                                       (targetGrid[r] && targetGrid[r][c] !== null) ||
+                                       (entityGrid[r] && entityGrid[r][c] !== null);
+                    if (hasContent) {
                         count++;
                         if (r < minR) minR = r;
                         if (r > maxR) maxR = r;
@@ -618,7 +751,33 @@
                 }
             }
 
-            if (count === 0) {
+            // Include cells bounded by line walls
+            for (let r = 0; r <= rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    if (hWalls[r]?.[c]) {
+                        const rTop = Math.max(0, r - 1);
+                        const rBot = Math.min(rows - 1, r);
+                        if (rBot < minR) minR = rBot;
+                        if (rTop > maxR) maxR = rTop;
+                        if (c < minC) minC = c;
+                        if (c > maxC) maxC = c;
+                    }
+                }
+            }
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c <= cols; c++) {
+                    if (vWalls[r]?.[c]) {
+                        const cLeft = Math.max(0, c - 1);
+                        const cRight = Math.min(cols - 1, c);
+                        if (r < minR) minR = r;
+                        if (r > maxR) maxR = r;
+                        if (cRight < minC) minC = cRight;
+                        if (cLeft > maxC) maxC = cLeft;
+                    }
+                }
+            }
+
+            if (maxR === -1 || maxC === -1) {
                 const midR = Math.floor(rows / 2);
                 const midC = Math.floor(cols / 2);
                 return { empty: true, minR: midR, maxR: midR, minC: midC, maxC: midC, width: 0, height: 0, count: 0 };
@@ -647,7 +806,48 @@
             document.getElementById('exportDimInfo').innerText = `${w} x ${h}`;
             document.getElementById('headerPlayableTiles').innerText = bbox.count;
 
+            updateStageValidation();
             updateExportOutput();
+        }
+
+        function updateStageValidation() {
+            const bar = document.getElementById('stageValidationBar');
+            if (!bar) return;
+
+            let players = 0;
+            const blockCounts = {};
+            const targetCounts = {};
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const ent = entityGrid[r]?.[c];
+                    const tgt = targetGrid[r]?.[c];
+                    if (ent?.type === 'player') players++;
+                    if (ent?.type === 'block') blockCounts[ent.color] = (blockCounts[ent.color] || 0) + 1;
+                    if (tgt?.color) targetCounts[tgt.color] = (targetCounts[tgt.color] || 0) + 1;
+                }
+            }
+
+            const totalBlocks = Object.values(blockCounts).reduce((a, b) => a + b, 0);
+            const totalTargets = Object.values(targetCounts).reduce((a, b) => a + b, 0);
+            const allColors = new Set([...Object.keys(blockCounts), ...Object.keys(targetCounts)]);
+            const mismatches = [];
+            allColors.forEach(col => {
+                const bc = blockCounts[col] || 0;
+                const tc = targetCounts[col] || 0;
+                if (bc !== tc) mismatches.push(`${col}:${bc}B/${tc}T`);
+            });
+
+            const playerOk = players === 1;
+            const pairsOk = totalBlocks > 0 && mismatches.length === 0;
+
+            bar.innerHTML = `
+                <span class="px-1.5 py-0.5 rounded border ${playerOk ? 'bg-emerald-950/70 border-emerald-700 text-emerald-300' : 'bg-rose-950/70 border-rose-700 text-rose-300'}">
+                    Player: ${players}/1
+                </span>
+                <span class="px-1.5 py-0.5 rounded border ${pairsOk ? 'bg-emerald-950/70 border-emerald-700 text-emerald-300' : 'bg-amber-950/70 border-amber-700 text-amber-300'}">
+                    Blocks/Targets: ${totalBlocks}/${totalTargets}${mismatches.length ? ' (' + mismatches.join(', ') + ')' : ''}
+                </span>
+            `;
         }
 
         // AutoSave and LocalStorage Persistence
@@ -669,8 +869,16 @@
                     cols,
                     rows,
                     grid,
+                    targetGrid,
+                    entityGrid,
+                    hWalls,
+                    vWalls,
+                    wallMode,
                     palette,
                     activeTileId,
+                    activeBlockColor,
+                    activePortalDir,
+                    stageMeta,
                     labelDisplayMode,
                     showGridLines,
                     showBboxOutline,
@@ -685,7 +893,12 @@
 
         function loadSavedSession() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
+                let raw = localStorage.getItem(STORAGE_KEY);
+                let isLegacy = false;
+                if (!raw) {
+                    raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+                    isLegacy = Boolean(raw);
+                }
                 if (!raw) return false;
                 const data = JSON.parse(raw);
                 if (!data || !data.cols || !data.rows || !data.grid) return false;
@@ -693,8 +906,64 @@
                 cols = data.cols;
                 rows = data.rows;
                 grid = data.grid;
-                if (Array.isArray(data.palette)) palette = data.palette;
+
+                if (isLegacy || !data.targetGrid || !data.entityGrid) {
+                    targetGrid = Array.from({ length: rows }, () => Array(cols).fill(null));
+                    entityGrid = Array.from({ length: rows }, () => Array(cols).fill(null));
+                    for (let r = 0; r < rows; r++) {
+                        for (let c = 0; c < cols; c++) {
+                            const val = grid[r][c];
+                            if (val === 2) {
+                                grid[r][c] = 0;
+                                entityGrid[r][c] = { type: 'player' };
+                            } else if (val === 3) {
+                                grid[r][c] = 0;
+                                entityGrid[r][c] = { type: 'block', color: 'orange' };
+                            } else if (val === 4) {
+                                grid[r][c] = 0;
+                                targetGrid[r][c] = { color: 'orange' };
+                            }
+                        }
+                    }
+                } else {
+                    targetGrid = data.targetGrid;
+                    entityGrid = data.entityGrid;
+                    if (Array.isArray(data.palette)) palette = data.palette;
+                }
+
+                if (Array.isArray(data.hWalls) && Array.isArray(data.vWalls)) {
+                    hWalls = data.hWalls;
+                    vWalls = data.vWalls;
+                } else {
+                    const edges = createEmptyEdgeWalls(rows, cols);
+                    hWalls = edges.h;
+                    vWalls = edges.v;
+                }
+
+                if (data.wallMode === 'line' || data.wallMode === 'block') {
+                    wallMode = data.wallMode;
+                    const btnBlock = document.getElementById('btnWallModeBlock');
+                    const btnLine = document.getElementById('btnWallModeLine');
+                    if (wallMode === 'line') {
+                        btnLine?.classList.add('bg-indigo-600', 'text-white');
+                        btnLine?.classList.remove('text-slate-400');
+                        btnBlock?.classList.remove('bg-indigo-600', 'text-white');
+                        btnBlock?.classList.add('text-slate-400');
+                    }
+                }
+
                 if (data.activeTileId !== undefined) activeTileId = data.activeTileId;
+                if (data.activeBlockColor) activeBlockColor = data.activeBlockColor;
+                if (data.activePortalDir) activePortalDir = data.activePortalDir;
+                if (data.stageMeta) {
+                    stageMeta = data.stageMeta;
+                    const idEl = document.getElementById('inputStageId');
+                    const nameEl = document.getElementById('inputStageName');
+                    const diffEl = document.getElementById('selectStageDifficulty');
+                    if (idEl) idEl.value = stageMeta.id || 'stage-1';
+                    if (nameEl) nameEl.value = stageMeta.name || 'Custom Stage';
+                    if (diffEl) diffEl.value = stageMeta.difficulty || 'medium';
+                }
                 if (data.eraseTargetId !== undefined) {
                     eraseTargetId = data.eraseTargetId;
                     const radio = document.querySelector(`input[name="eraseTarget"][value="${eraseTargetId}"]`);
@@ -784,17 +1053,44 @@
             }
 
             const nextGrid = Array.from({ length: rows }, () => Array(cols).fill(-1));
+            const nextTarget = Array.from({ length: rows }, () => Array(cols).fill(null));
+            const nextEntity = Array.from({ length: rows }, () => Array(cols).fill(null));
+            const nextEdges = createEmptyEdgeWalls(rows, cols);
             for (let r = 0; r < rows; r++) {
                 for (let c = 0; c < cols; c++) {
                     const tr = r + dr;
                     const tc = c + dc;
                     if (tr >= 0 && tr < rows && tc >= 0 && tc < cols) {
                         nextGrid[tr][tc] = grid[r][c];
+                        nextTarget[tr][tc] = targetGrid[r][c];
+                        nextEntity[tr][tc] = entityGrid[r][c];
+                    }
+                }
+            }
+            for (let r = 0; r <= rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    if (hWalls[r]?.[c]) {
+                        const tr = r + dr;
+                        const tc = c + dc;
+                        if (tr >= 0 && tr <= rows && tc >= 0 && tc < cols) nextEdges.h[tr][tc] = true;
+                    }
+                }
+            }
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c <= cols; c++) {
+                    if (vWalls[r]?.[c]) {
+                        const tr = r + dr;
+                        const tc = c + dc;
+                        if (tr >= 0 && tr < rows && tc >= 0 && tc <= cols) nextEdges.v[tr][tc] = true;
                     }
                 }
             }
 
             grid = nextGrid;
+            targetGrid = nextTarget;
+            entityGrid = nextEntity;
+            hWalls = nextEdges.h;
+            vWalls = nextEdges.v;
             updateMetricsAndExports();
             focusOnBoard();
             triggerAutoSave();
@@ -807,6 +1103,22 @@
             if (bbox.empty) return;
 
             pushUndoState();
+            if (wallMode === 'line') {
+                for (let c = bbox.minC; c <= bbox.maxC; c++) {
+                    hWalls[bbox.minR][c] = true;
+                    hWalls[bbox.maxR + 1][c] = true;
+                }
+                for (let r = bbox.minR; r <= bbox.maxR; r++) {
+                    vWalls[r][bbox.minC] = true;
+                    vWalls[r][bbox.maxC + 1] = true;
+                }
+                updateMetricsAndExports();
+                redrawCanvas();
+                triggerAutoSave();
+                showToast("Surrounded board perimeter with line walls", "success");
+                return;
+            }
+
             const wallId = palette.find(u => u.isWall || u.name.toLowerCase().includes('wall'))?.id || 1;
 
             const r0 = Math.max(0, bbox.minR - 1);
@@ -831,15 +1143,20 @@
         // Undo & Redo History System
         function pushUndoState() {
             if (undoStack.length > 50) undoStack.shift();
-            undoStack.push(JSON.stringify({ grid, cols, rows }));
+            undoStack.push(JSON.stringify({ grid, targetGrid, entityGrid, hWalls, vWalls, cols, rows }));
             redoStack = [];
         }
 
         function undo() {
             if (undoStack.length === 0) return;
-            redoStack.push(JSON.stringify({ grid, cols, rows }));
+            redoStack.push(JSON.stringify({ grid, targetGrid, entityGrid, hWalls, vWalls, cols, rows }));
             const state = JSON.parse(undoStack.pop());
             grid = state.grid;
+            targetGrid = state.targetGrid || Array.from({ length: state.rows }, () => Array(state.cols).fill(null));
+            entityGrid = state.entityGrid || Array.from({ length: state.rows }, () => Array(state.cols).fill(null));
+            const fallbackEdges = createEmptyEdgeWalls(state.rows, state.cols);
+            hWalls = state.hWalls || fallbackEdges.h;
+            vWalls = state.vWalls || fallbackEdges.v;
             cols = state.cols;
             rows = state.rows;
             updateMetricsAndExports();
@@ -850,9 +1167,14 @@
 
         function redo() {
             if (redoStack.length === 0) return;
-            undoStack.push(JSON.stringify({ grid, cols, rows }));
+            undoStack.push(JSON.stringify({ grid, targetGrid, entityGrid, hWalls, vWalls, cols, rows }));
             const state = JSON.parse(redoStack.pop());
             grid = state.grid;
+            targetGrid = state.targetGrid || Array.from({ length: state.rows }, () => Array(state.cols).fill(null));
+            entityGrid = state.entityGrid || Array.from({ length: state.rows }, () => Array(state.cols).fill(null));
+            const fallbackEdges = createEmptyEdgeWalls(state.rows, state.cols);
+            hWalls = state.hWalls || fallbackEdges.h;
+            vWalls = state.vWalls || fallbackEdges.v;
             cols = state.cols;
             rows = state.rows;
             updateMetricsAndExports();
@@ -910,6 +1232,44 @@
 
             const currentUnit = palette.find(u => u.id === activeTileId) || palette[1];
             document.getElementById('statusActiveUnitText').innerText = `Active: ${currentUnit.name} (${currentUnit.char})`;
+            renderColorPickerUI();
+        }
+
+        function renderColorPickerUI() {
+            const row = document.getElementById('colorPickerRow');
+            const label = document.getElementById('activeColorLabel');
+            if (!row || !label) return;
+            const cInfo = BLOCK_COLORS[activeBlockColor] || BLOCK_COLORS.orange;
+            label.innerText = activeBlockColor;
+            label.style.color = cInfo.light;
+            row.innerHTML = '';
+            Object.entries(BLOCK_COLORS).forEach(([colorKey, meta]) => {
+                const isSelected = colorKey === activeBlockColor;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.title = meta.label;
+                btn.className = `h-6 rounded-md border transition-all ${isSelected ? 'ring-2 ring-white border-white scale-105' : 'border-slate-700 opacity-80 hover:opacity-100'}`;
+                btn.style.backgroundColor = meta.hex;
+                btn.onclick = () => setBlockColor(colorKey);
+                row.appendChild(btn);
+            });
+            document.querySelectorAll('.portal-dir-btn').forEach(btn => {
+                const active = btn.dataset.dir === activePortalDir;
+                btn.className = `portal-dir-btn px-1.5 py-0.5 rounded text-[10px] font-mono border ${active ? 'bg-indigo-600 border-indigo-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-white'}`;
+            });
+        }
+
+        function setBlockColor(colorKey) {
+            if (!BLOCK_COLORS[colorKey]) return;
+            activeBlockColor = colorKey;
+            renderColorPickerUI();
+            triggerAutoSave();
+        }
+
+        function setPortalDir(dir) {
+            activePortalDir = dir;
+            renderColorPickerUI();
+            triggerAutoSave();
         }
 
         function selectTile(id) {
@@ -1047,6 +1407,35 @@
             };
         }
 
+        // Screen Coordinates to Nearest Grid Edge (for Line Wall Mode)
+        function screenToEdge(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            const screenX = clientX - rect.left;
+            const screenY = clientY - rect.top;
+            const cellSize = Math.floor(BASE_CELL_SIZE * zoomScale);
+
+            const gx = (screenX - cameraX) / cellSize;
+            const gy = (screenY - cameraY) / cellSize;
+
+            const hr = Math.round(gy);
+            const hc = Math.floor(gx);
+            const distH = Math.abs(gy - hr);
+
+            const vr = Math.floor(gy);
+            const vc = Math.round(gx);
+            const distV = Math.abs(gx - vc);
+
+            const validH = hr >= 0 && hr <= rows && hc >= 0 && hc < cols;
+            const validV = vr >= 0 && vr < rows && vc >= 0 && vc <= cols;
+
+            if (validH && (!validV || distH <= distV)) {
+                return { type: 'h', r: hr, c: hc, dist: distH };
+            } else if (validV) {
+                return { type: 'v', r: vr, c: vc, dist: distV };
+            }
+            return null;
+        }
+
         // Canvas Rendering System (Unified Cells with Implicit Floor for Actors)
         function redrawCanvas() {
             const vW = viewport.clientWidth || 800;
@@ -1080,92 +1469,159 @@
             // Floor Unit definition for background under actors
             const floorUnit = palette.find(u => u.id === 0) || palette[1];
 
-            // 1. Draw Visible Cells
+            // 1. Draw Visible Cells (Layered: Terrain -> Target Zone -> Entity)
             for (let r = minVisibleR; r <= maxVisibleR; r++) {
                 for (let c = minVisibleC; c <= maxVisibleC; c++) {
                     const x = gridPixelX + c * cellSize;
                     const y = gridPixelY + r * cellSize;
                     const cellId = grid[r][c];
+                    const tgt = isPlaytesting ? playtestState.targets.find(t => t.r === r && t.c === c) : targetGrid[r]?.[c];
+                    let ent = entityGrid[r]?.[c];
+                    if (isPlaytesting) {
+                        if (playtestState.player.r === r && playtestState.player.c === c) {
+                            ent = { type: 'player' };
+                        } else {
+                            const pBlock = playtestState.blocks.find(b => b.r === r && b.c === c);
+                            if (pBlock) ent = { type: 'block', color: pBlock.color };
+                            else if (ent?.type !== 'portal') ent = null;
+                        }
+                    }
 
-                    if (cellId === -1) {
-                        // Void: subtle cross dot
+                    if (cellId === -1 && !tgt && !ent) {
                         ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
                         ctx.fillRect(x + Math.floor(cellSize / 2), y + Math.floor(cellSize / 2), 1, 1);
                     } else {
-                        const unit = palette.find(u => u.id === cellId) || { id: cellId, name: 'Unit', char: '?', color: '#8b5cf6', isWall: false, isActor: true };
-
-                        if (unit.id === 0) {
-                            // Floor
-                            ctx.fillStyle = unit.color;
-                            ctx.fillRect(x, y, cellSize, cellSize);
-
-                            if (labelDisplayMode !== 'none') {
-                                ctx.fillStyle = getContrastColor(unit.color);
-                                ctx.font = `bold ${Math.max(9, Math.floor(cellSize * 0.42))}px "JetBrains Mono", monospace`;
-                                ctx.textAlign = 'center';
-                                ctx.textBaseline = 'middle';
-                                const text = labelDisplayMode === 'numeric' ? String(unit.id) : unit.char;
-                                ctx.fillText(text, x + cellSize / 2, y + cellSize / 2 + 1);
-                            }
-                        } else if (unit.isWall || unit.id === 1 || unit.char === '#') {
-                            // Wall: solid stone/brick with subtle border
+                        const unit = palette.find(u => u.id === cellId) || floorUnit;
+                        if (unit.isWall || cellId === 1 || unit.char === '#') {
                             ctx.fillStyle = unit.color;
                             ctx.fillRect(x, y, cellSize, cellSize);
                             ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
                             ctx.lineWidth = 1;
                             ctx.strokeRect(x + 1, y + 1, cellSize - 2, cellSize - 2);
-
-                            if (labelDisplayMode !== 'none') {
-                                ctx.fillStyle = getContrastColor(unit.color);
-                                ctx.font = `bold ${Math.max(9, Math.floor(cellSize * 0.42))}px "JetBrains Mono", monospace`;
-                                ctx.textAlign = 'center';
-                                ctx.textBaseline = 'middle';
-                                const text = labelDisplayMode === 'numeric' ? String(unit.id) : unit.char;
-                                ctx.fillText(text, x + cellSize / 2, y + cellSize / 2 + 1);
-                            }
-                        } else {
-                            // Player, Block, Goal, or custom actor:
-                            // ALWAYS draw floor below it by default!
+                        } else if (cellId === 5) {
+                            // Doorway
                             ctx.fillStyle = floorUnit.color;
                             ctx.fillRect(x, y, cellSize, cellSize);
+                            ctx.fillStyle = '#d97706';
+                            fillRoundRect(ctx, x + 2, y + 2, cellSize - 4, cellSize - 4, 4);
+                            ctx.fillStyle = '#fffbeb';
+                            ctx.font = `bold ${Math.max(9, Math.floor(cellSize * 0.42))}px "JetBrains Mono", monospace`;
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText('D', x + cellSize / 2, y + cellSize / 2 + 1);
+                        } else {
+                            // Floor base
+                            ctx.fillStyle = floorUnit.color;
+                            ctx.fillRect(x, y, cellSize, cellSize);
+                        }
 
-                            // Draw actor token on top
-                            const inset = Math.max(2, Math.floor(cellSize * 0.1));
-                            const tokenSize = cellSize - (inset * 2);
+                        // Target Zone Layer (dashed rune pad)
+                        if (tgt) {
+                            const tc = BLOCK_COLORS[tgt.color] || BLOCK_COLORS.orange;
+                            const pad = Math.max(2, Math.floor(cellSize * 0.14));
+                            ctx.save();
+                            ctx.fillStyle = tc.hex + '33';
+                            ctx.fillRect(x + pad, y + pad, cellSize - pad * 2, cellSize - pad * 2);
+                            ctx.strokeStyle = tc.hex;
+                            ctx.lineWidth = 2;
+                            ctx.setLineDash([4, 2]);
+                            ctx.strokeRect(x + pad, y + pad, cellSize - pad * 2, cellSize - pad * 2);
+                            ctx.restore();
+                        }
+
+                        // Entity Layer (Player, Sliding Block, Portal)
+                        if (ent) {
+                            const inset = Math.max(2, Math.floor(cellSize * 0.12));
+                            const tokenSize = cellSize - inset * 2;
                             const radius = Math.floor(tokenSize * 0.25);
 
-                            ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
-                            ctx.shadowBlur = 5;
-                            ctx.shadowOffsetY = 2;
-
-                            ctx.fillStyle = unit.color;
-                            fillRoundRect(ctx, x + inset, y + inset, tokenSize, tokenSize, radius);
-
-                            ctx.shadowColor = 'transparent';
-                            ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
-                            ctx.lineWidth = 1;
-                            strokeRoundRect(ctx, x + inset, y + inset, tokenSize, tokenSize, radius);
-
-                            // Actor label
-                            if (labelDisplayMode !== 'none') {
-                                ctx.fillStyle = getContrastColor(unit.color);
-                                ctx.font = `bold ${Math.max(9, Math.floor(cellSize * 0.44))}px "JetBrains Mono", monospace`;
+                            if (ent.type === 'player') {
+                                ctx.fillStyle = '#10b981';
+                                fillRoundRect(ctx, x + inset, y + inset, tokenSize, tokenSize, radius);
+                                ctx.strokeStyle = '#a7f3d0';
+                                ctx.lineWidth = 1.5;
+                                strokeRoundRect(ctx, x + inset, y + inset, tokenSize, tokenSize, radius);
+                                if (labelDisplayMode !== 'none') {
+                                    ctx.fillStyle = '#064e3b';
+                                    ctx.font = `bold ${Math.max(9, Math.floor(cellSize * 0.44))}px "JetBrains Mono", monospace`;
+                                    ctx.textAlign = 'center';
+                                    ctx.textBaseline = 'middle';
+                                    ctx.fillText('P', x + cellSize / 2, y + cellSize / 2 + 1);
+                                }
+                            } else if (ent.type === 'block') {
+                                const bc = BLOCK_COLORS[ent.color] || BLOCK_COLORS.orange;
+                                const isMatched = tgt && tgt.color === ent.color;
+                                ctx.fillStyle = bc.hex;
+                                fillRoundRect(ctx, x + inset, y + inset, tokenSize, tokenSize, radius);
+                                ctx.strokeStyle = isMatched ? '#fde047' : 'rgba(255,255,255,0.5)';
+                                ctx.lineWidth = isMatched ? 2.5 : 1.2;
+                                strokeRoundRect(ctx, x + inset, y + inset, tokenSize, tokenSize, radius);
+                                // Inner crystal gem dot
+                                ctx.fillStyle = isMatched ? '#fef08a' : bc.light;
+                                const gemSize = Math.max(4, Math.floor(tokenSize * 0.34));
+                                ctx.fillRect(x + cellSize / 2 - gemSize / 2, y + cellSize / 2 - gemSize / 2, gemSize, gemSize);
+                            } else if (ent.type === 'portal') {
+                                const pc = BLOCK_COLORS[ent.color] || BLOCK_COLORS.purple;
+                                ctx.strokeStyle = pc.hex;
+                                ctx.lineWidth = 2.5;
+                                ctx.beginPath();
+                                ctx.arc(x + cellSize / 2, y + cellSize / 2, Math.max(4, tokenSize * 0.42), 0, Math.PI * 2);
+                                ctx.stroke();
+                                const dirArrows = { Up: '▲', Down: '▼', Left: '◀', Right: '▶' };
+                                ctx.fillStyle = pc.light;
+                                ctx.font = `bold ${Math.max(8, Math.floor(cellSize * 0.38))}px "JetBrains Mono", monospace`;
                                 ctx.textAlign = 'center';
                                 ctx.textBaseline = 'middle';
-                                const text = labelDisplayMode === 'numeric' ? String(unit.id) : unit.char;
-                                ctx.fillText(text, x + cellSize / 2, y + cellSize / 2 + 1);
+                                ctx.fillText(dirArrows[ent.dir] || 'O', x + cellSize / 2, y + cellSize / 2 + 1);
                             }
                         }
                     }
 
                     // Grid Lines
                     if (showGridLines) {
-                        ctx.strokeStyle = (cellId === -1) ? 'rgba(30, 41, 59, 0.35)' : 'rgba(15, 23, 42, 0.6)';
+                        ctx.strokeStyle = (cellId === -1 && !tgt && !ent) ? 'rgba(30, 41, 59, 0.35)' : 'rgba(15, 23, 42, 0.6)';
                         ctx.lineWidth = 1;
                         ctx.strokeRect(x, y, cellSize, cellSize);
                     }
                 }
             }
+
+            // 1.5 Draw Line Walls (Horizontal & Vertical Edges)
+            const wallLineWidth = Math.max(3, Math.floor(cellSize * 0.18));
+            ctx.save();
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = wallLineWidth;
+            ctx.lineCap = 'round';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
+            ctx.shadowBlur = 4;
+
+            for (let r = minVisibleR; r <= maxVisibleR + 1; r++) {
+                if (r > rows) continue;
+                for (let c = minVisibleC; c <= maxVisibleC; c++) {
+                    if (hWalls[r]?.[c]) {
+                        const x1 = gridPixelX + c * cellSize;
+                        const y1 = gridPixelY + r * cellSize;
+                        ctx.beginPath();
+                        ctx.moveTo(x1, y1);
+                        ctx.lineTo(x1 + cellSize, y1);
+                        ctx.stroke();
+                    }
+                }
+            }
+            for (let r = minVisibleR; r <= maxVisibleR; r++) {
+                for (let c = minVisibleC; c <= maxVisibleC + 1; c++) {
+                    if (c > cols) continue;
+                    if (vWalls[r]?.[c]) {
+                        const x1 = gridPixelX + c * cellSize;
+                        const y1 = gridPixelY + r * cellSize;
+                        ctx.beginPath();
+                        ctx.moveTo(x1, y1);
+                        ctx.lineTo(x1, y1 + cellSize);
+                        ctx.stroke();
+                    }
+                }
+            }
+            ctx.restore();
 
             // 2. Minimum Viable Board Outline & Dimension Badge
             if (showBboxOutline) {
@@ -1208,7 +1664,28 @@
                 }
             }
 
-            // 3. Hover Ghost Indicator
+            // 3. Hover Ghost Indicator (Edge Wall or Cell)
+            if (wallMode === 'line' && hoverEdge && activeTool !== 'hand' && !isSpacePressed && !isPlaytesting) {
+                const isErasingEdge = activeTool === 'eraser';
+                const showGhostEdge = (activeTool === 'brush' && activeTileId === 1) ||
+                                      (isErasingEdge && hoverEdge.dist < 0.3 && ((hoverEdge.type === 'h' && hWalls[hoverEdge.r]?.[hoverEdge.c]) || (hoverEdge.type === 'v' && vWalls[hoverEdge.r]?.[hoverEdge.c])));
+                if (showGhostEdge) {
+                    ctx.save();
+                    ctx.strokeStyle = isErasingEdge ? '#fb7185' : '#818cf8';
+                    ctx.lineWidth = Math.max(4, Math.floor(cellSize * 0.2));
+                    ctx.lineCap = 'round';
+                    const ex = gridPixelX + hoverEdge.c * cellSize;
+                    const ey = gridPixelY + hoverEdge.r * cellSize;
+                    ctx.beginPath();
+                    ctx.moveTo(ex, ey);
+                    if (hoverEdge.type === 'h') ctx.lineTo(ex + cellSize, ey);
+                    else ctx.lineTo(ex, ey + cellSize);
+                    ctx.stroke();
+                    ctx.restore();
+                    return;
+                }
+            }
+
             if (hoverCell && hoverCell.r >= 0 && hoverCell.r < rows && hoverCell.c >= 0 && hoverCell.c < cols && activeTool !== 'hand' && !isSpacePressed) {
                 const hx = gridPixelX + hoverCell.c * cellSize;
                 const hy = gridPixelY + hoverCell.r * cellSize;
@@ -1259,30 +1736,140 @@
             return (yiq >= 128) ? '#090d16' : '#ffffff';
         }
 
-        // Direct Unified Paint / Delete Logic (No segmentation)
+        // Edge Wall Painting for Line Wall Mode
+        function handleEdgePaint(edge, isErase = false) {
+            if (!edge || isPlaytesting) return false;
+            const targetState = !isErase;
+            let changed = false;
+            if (edge.type === 'h' && hWalls[edge.r] && hWalls[edge.r][edge.c] !== undefined) {
+                if (hWalls[edge.r][edge.c] !== targetState) {
+                    hWalls[edge.r][edge.c] = targetState;
+                    changed = true;
+                }
+            } else if (edge.type === 'v' && vWalls[edge.r] && vWalls[edge.r][edge.c] !== undefined) {
+                if (vWalls[edge.r][edge.c] !== targetState) {
+                    vWalls[edge.r][edge.c] = targetState;
+                    changed = true;
+                }
+            }
+            if (changed) {
+                updateMetricsAndExports();
+                redrawCanvas();
+                triggerAutoSave();
+            }
+            return changed;
+        }
+
+        // Layered Paint / Delete Logic
         function handlePaint(r, c, isRightClick = false) {
+            if (isPlaytesting) return;
             if (activeTool === 'picker') {
-                const picked = grid[r][c];
-                selectTile(picked);
+                const ent = entityGrid[r]?.[c];
+                const tgt = targetGrid[r]?.[c];
+                if (ent?.type === 'player') selectTile(2);
+                else if (ent?.type === 'block') { setBlockColor(ent.color); selectTile(3); }
+                else if (ent?.type === 'portal') { setBlockColor(ent.color); setPortalDir(ent.dir); selectTile(6); }
+                else if (tgt) { setBlockColor(tgt.color); selectTile(4); }
+                else selectTile(grid[r][c]);
                 setActiveTool('brush');
                 return;
             }
 
-            // Delete / Erase directly replaces cell with eraseTargetId
-            const targetVal = (activeTool === 'eraser' || isRightClick) ? eraseTargetId : activeTileId;
+            if (activeTool === 'eraser' || isRightClick) {
+                let changed = false;
+                if (entityGrid[r][c] !== null) {
+                    entityGrid[r][c] = null;
+                    changed = true;
+                } else if (targetGrid[r][c] !== null) {
+                    targetGrid[r][c] = null;
+                    changed = true;
+                } else if (grid[r][c] !== eraseTargetId) {
+                    grid[r][c] = eraseTargetId;
+                    changed = true;
+                }
+                if (changed) {
+                    updateMetricsAndExports();
+                    redrawCanvas();
+                    triggerAutoSave();
+                }
+                return;
+            }
 
             if (activeTool === 'bucket') {
+                if ([2, 3, 4, 6].includes(activeTileId)) {
+                    showToast("Flood fill applies to terrain tiles (Floor/Wall/Void)", "info");
+                    return;
+                }
                 pushUndoState();
-                floodFill(r, c, grid[r][c], targetVal);
+                floodFill(r, c, grid[r][c], activeTileId);
                 updateMetricsAndExports();
                 redrawCanvas();
                 triggerAutoSave();
                 return;
             }
 
-            // Brush or Eraser stroke
-            if (grid[r][c] !== targetVal) {
-                grid[r][c] = targetVal;
+            let changed = false;
+            if (activeTileId === -1) {
+                if (grid[r][c] !== -1 || targetGrid[r][c] !== null || entityGrid[r][c] !== null) {
+                    grid[r][c] = -1;
+                    targetGrid[r][c] = null;
+                    entityGrid[r][c] = null;
+                    changed = true;
+                }
+            } else if (activeTileId === 1) {
+                if (grid[r][c] !== 1 || targetGrid[r][c] !== null || entityGrid[r][c] !== null) {
+                    grid[r][c] = 1;
+                    targetGrid[r][c] = null;
+                    entityGrid[r][c] = null;
+                    changed = true;
+                }
+            } else if (activeTileId === 0 || activeTileId === 5) {
+                if (grid[r][c] !== activeTileId) {
+                    grid[r][c] = activeTileId;
+                    changed = true;
+                }
+            } else if (activeTileId === 2) {
+                // Single player spawn: clear any existing player
+                for (let rr = 0; rr < rows; rr++) {
+                    for (let cc = 0; cc < cols; cc++) {
+                        if (entityGrid[rr][cc]?.type === 'player' && (rr !== r || cc !== c)) {
+                            entityGrid[rr][cc] = null;
+                            changed = true;
+                        }
+                    }
+                }
+                if (grid[r][c] === -1 || grid[r][c] === 1) { grid[r][c] = 0; changed = true; }
+                if (entityGrid[r][c]?.type !== 'player') {
+                    entityGrid[r][c] = { type: 'player' };
+                    changed = true;
+                }
+            } else if (activeTileId === 3) {
+                if (grid[r][c] === -1 || grid[r][c] === 1) { grid[r][c] = 0; changed = true; }
+                const cur = entityGrid[r][c];
+                if (!cur || cur.type !== 'block' || cur.color !== activeBlockColor) {
+                    entityGrid[r][c] = { type: 'block', color: activeBlockColor };
+                    changed = true;
+                }
+            } else if (activeTileId === 4) {
+                if (grid[r][c] === -1 || grid[r][c] === 1) { grid[r][c] = 0; changed = true; }
+                const curT = targetGrid[r][c];
+                if (!curT || curT.color !== activeBlockColor) {
+                    targetGrid[r][c] = { color: activeBlockColor };
+                    changed = true;
+                }
+            } else if (activeTileId === 6) {
+                if (grid[r][c] === -1 || grid[r][c] === 1) { grid[r][c] = 0; changed = true; }
+                const curP = entityGrid[r][c];
+                if (!curP || curP.type !== 'portal' || curP.color !== activeBlockColor || curP.dir !== activePortalDir) {
+                    entityGrid[r][c] = { type: 'portal', color: activeBlockColor, dir: activePortalDir };
+                    changed = true;
+                }
+            } else if (grid[r][c] !== activeTileId) {
+                grid[r][c] = activeTileId;
+                changed = true;
+            }
+
+            if (changed) {
                 updateMetricsAndExports();
                 redrawCanvas();
                 triggerAutoSave();
@@ -1440,6 +2027,72 @@
             const expH = r1 - r0 + 1;
             document.getElementById('exportDimInfo').innerText = `${expW} x ${expH}`;
 
+            if (exportFormat === 'blockdown') {
+                const walls = [];
+                const blocks = [];
+                const targets = [];
+                const portals = [];
+                let player = { x: 0, y: 0 };
+                let hasPlayer = false;
+                let bIdx = 0, tIdx = 0, pIdx = 0;
+
+                for (let r = r0; r <= r1; r++) {
+                    for (let c = c0; c <= c1; c++) {
+                        const x = c - c0;
+                        const y = r - r0;
+                        const cellId = grid[r]?.[c] ?? -1;
+                        const tgt = targetGrid[r]?.[c];
+                        const ent = entityGrid[r]?.[c];
+
+                        if (cellId === 1 || cellId === -1) {
+                            if (cellId === 1) walls.push({ x, y });
+                        }
+                        if (tgt?.color) {
+                            targets.push({ id: `t_${tgt.color}_${tIdx++}`, color: tgt.color, x, y });
+                        }
+                        if (ent?.type === 'player') {
+                            player = { x, y };
+                            hasPlayer = true;
+                        } else if (ent?.type === 'block') {
+                            blocks.push({ id: `b_${ent.color}_${bIdx++}`, color: ent.color, x, y });
+                        } else if (ent?.type === 'portal') {
+                            portals.push({ id: `p_${ent.color}_${pIdx++}`, color: ent.color, x, y, dir: ent.dir || 'Right' });
+                        }
+                    }
+                }
+
+                const puzzleObj = {
+                    id: (document.getElementById('inputStageId')?.value || stageMeta.id || 'stage-1').trim(),
+                    name: (document.getElementById('inputStageName')?.value || stageMeta.name || 'Custom Stage').trim(),
+                    difficulty: document.getElementById('selectStageDifficulty')?.value || stageMeta.difficulty || 'medium',
+                    wallMode,
+                    width: expW,
+                    height: expH,
+                    player: hasPlayer ? player : { x: 1, y: 1 },
+                    walls,
+                    blocks,
+                    targets,
+                    portals
+                };
+                if (wallMode === 'line' || hasAnyLineWalls()) {
+                    const croppedH = [];
+                    for (let r = r0; r <= r1 + 1; r++) {
+                        const rowH = [];
+                        for (let c = c0; c <= c1; c++) rowH.push(Boolean(hWalls[r]?.[c]));
+                        croppedH.push(rowH);
+                    }
+                    const croppedV = [];
+                    for (let r = r0; r <= r1; r++) {
+                        const rowV = [];
+                        for (let c = c0; c <= c1 + 1; c++) rowV.push(Boolean(vWalls[r]?.[c]));
+                        croppedV.push(rowV);
+                    }
+                    puzzleObj.hWalls = croppedH;
+                    puzzleObj.vWalls = croppedV;
+                }
+                return JSON.stringify(puzzleObj, null, 2);
+            }
+
             if (includeLegend) {
                 const legendUnits = palette.map(u => `${u.id}=${u.name} ('${u.char}')`).join(', ');
                 lines.push(`// Legend: ${legendUnits}`);
@@ -1451,7 +2104,13 @@
             for (let r = r0; r <= r1; r++) {
                 const row = [];
                 for (let c = c0; c <= c1; c++) {
-                    const cellId = grid[r][c];
+                    const ent = entityGrid[r]?.[c];
+                    const tgt = targetGrid[r]?.[c];
+                    let cellId = grid[r][c];
+                    if (ent?.type === 'player') cellId = 2;
+                    else if (ent?.type === 'block') cellId = 3;
+                    else if (ent?.type === 'portal') cellId = 6;
+                    else if (tgt) cellId = 4;
                     const unit = palette.find(u => u.id === cellId) || palette[0];
                     row.push({ id: cellId, char: unit.char });
                 }
@@ -1459,9 +2118,31 @@
             }
 
             if (exportFormat === 'symbols') {
-                cropped.forEach(row => {
-                    lines.push(row.map(cell => cell.char.padEnd(2, ' ')).join(''));
-                });
+                if (wallMode === 'line' || hasAnyLineWalls()) {
+                    // Render ASCII maze with edge walls (+, -, |)
+                    for (let r = 0; r < expH; r++) {
+                        let topLine = '';
+                        let midLine = '';
+                        for (let c = 0; c < expW; c++) {
+                            topLine += '+' + (hWalls[r0 + r]?.[c0 + c] ? '---' : '   ');
+                            midLine += (vWalls[r0 + r]?.[c0 + c] ? '|' : ' ') + ' ' + cropped[r][c].char.padEnd(2, ' ');
+                        }
+                        topLine += '+';
+                        midLine += (vWalls[r0 + r]?.[c0 + expW] ? '|' : ' ');
+                        lines.push(topLine);
+                        lines.push(midLine);
+                    }
+                    let botLine = '';
+                    for (let c = 0; c < expW; c++) {
+                        botLine += '+' + (hWalls[r0 + expH]?.[c0 + c] ? '---' : '   ');
+                    }
+                    botLine += '+';
+                    lines.push(botLine);
+                } else {
+                    cropped.forEach(row => {
+                        lines.push(row.map(cell => cell.char.padEnd(2, ' ')).join(''));
+                    });
+                }
             } else if (exportFormat === 'numbers') {
                 cropped.forEach(row => {
                     lines.push(row.map(cell => String(cell.id).padStart(3, ' ')).join(' '));
@@ -1475,11 +2156,28 @@
                 lines.push(']');
             } else if (exportFormat === 'json-project') {
                 const project = {
-                    version: "3.0",
+                    version: "3.1",
+                    wallMode,
                     dimensions: { width: expW, height: expH },
                     palette: palette.map(u => ({ id: u.id, name: u.name, char: u.char, color: u.color })),
                     board: cropped.map(r => r.map(c => c.id))
                 };
+                if (wallMode === 'line' || hasAnyLineWalls()) {
+                    const croppedH = [];
+                    for (let r = r0; r <= r1 + 1; r++) {
+                        const rowH = [];
+                        for (let c = c0; c <= c1; c++) rowH.push(Boolean(hWalls[r]?.[c]));
+                        croppedH.push(rowH);
+                    }
+                    const croppedV = [];
+                    for (let r = r0; r <= r1; r++) {
+                        const rowV = [];
+                        for (let c = c0; c <= c1 + 1; c++) rowV.push(Boolean(vWalls[r]?.[c]));
+                        croppedV.push(rowV);
+                    }
+                    project.hWalls = croppedH;
+                    project.vWalls = croppedV;
+                }
                 return JSON.stringify(project, null, 2);
             } else if (exportFormat === 'sokoban') {
                 cropped.forEach(row => {
@@ -1635,6 +2333,39 @@
                 }
             }
 
+            // Draw Line Walls in PNG export
+            if (wallMode === 'line' || hasAnyLineWalls()) {
+                offCtx.save();
+                offCtx.strokeStyle = '#cbd5e1';
+                offCtx.lineWidth = Math.max(3 * scale, Math.floor(cellSize * 0.18));
+                offCtx.lineCap = 'round';
+                for (let r = 0; r <= expH; r++) {
+                    for (let c = 0; c < expW; c++) {
+                        if (hWalls[r0 + r]?.[c0 + c]) {
+                            const x1 = c * cellSize;
+                            const y1 = r * cellSize;
+                            offCtx.beginPath();
+                            offCtx.moveTo(x1, y1);
+                            offCtx.lineTo(x1 + cellSize, y1);
+                            offCtx.stroke();
+                        }
+                    }
+                }
+                for (let r = 0; r < expH; r++) {
+                    for (let c = 0; c <= expW; c++) {
+                        if (vWalls[r0 + r]?.[c0 + c]) {
+                            const x1 = c * cellSize;
+                            const y1 = r * cellSize;
+                            offCtx.beginPath();
+                            offCtx.moveTo(x1, y1);
+                            offCtx.lineTo(x1, y1 + cellSize);
+                            offCtx.stroke();
+                        }
+                    }
+                }
+                offCtx.restore();
+            }
+
             offCanvas.toBlob(blob => {
                 const link = document.createElement('a');
                 link.href = URL.createObjectURL(blob);
@@ -1652,15 +2383,94 @@
             if (!raw) return;
 
             let matrix = [];
+            let blockDownPuzzle = null;
 
             try {
                 const json = JSON.parse(raw);
-                if (json && Array.isArray(json.board)) {
+                if (json && json.player && Array.isArray(json.blocks) && Array.isArray(json.targets)) {
+                    blockDownPuzzle = json;
+                } else if (json && Array.isArray(json.board)) {
                     matrix = json.board;
                 } else if (Array.isArray(json) && Array.isArray(json[0])) {
                     matrix = json;
                 }
             } catch (e) {}
+
+            if (blockDownPuzzle) {
+                pushUndoState();
+                const srcW = blockDownPuzzle.width || 9;
+                const srcH = blockDownPuzzle.height || 9;
+                const needSize = Math.max(DEFAULT_CANVAS_SIZE, Math.max(srcW, srcH) + 10);
+                initFreshFlexibleCanvas(needSize, needSize, false);
+
+                const startR = Math.floor((rows - srcH) / 2);
+                const startC = Math.floor((cols - srcW) / 2);
+
+                for (let r = 0; r < srcH; r++) {
+                    for (let c = 0; c < srcW; c++) {
+                        grid[startR + r][startC + c] = 0;
+                    }
+                }
+                (blockDownPuzzle.walls || []).forEach(w => {
+                    if (w.y >= 0 && w.y < srcH && w.x >= 0 && w.x < srcW) {
+                        grid[startR + w.y][startC + w.x] = 1;
+                    }
+                });
+                (blockDownPuzzle.targets || []).forEach(t => {
+                    if (t.y >= 0 && t.y < srcH && t.x >= 0 && t.x < srcW) {
+                        targetGrid[startR + t.y][startC + t.x] = { color: t.color || 'orange' };
+                    }
+                });
+                (blockDownPuzzle.blocks || []).forEach(b => {
+                    if (b.y >= 0 && b.y < srcH && b.x >= 0 && b.x < srcW) {
+                        entityGrid[startR + b.y][startC + b.x] = { type: 'block', color: b.color || 'orange' };
+                    }
+                });
+                (blockDownPuzzle.portals || []).forEach(p => {
+                    if (p.y >= 0 && p.y < srcH && p.x >= 0 && p.x < srcW) {
+                        entityGrid[startR + p.y][startC + p.x] = { type: 'portal', color: p.color || 'purple', dir: p.dir || 'Right' };
+                    }
+                });
+                if (blockDownPuzzle.player) {
+                    const px = blockDownPuzzle.player.x;
+                    const py = blockDownPuzzle.player.y;
+                    if (py >= 0 && py < srcH && px >= 0 && px < srcW) {
+                        entityGrid[startR + py][startC + px] = { type: 'player' };
+                    }
+                }
+                if (Array.isArray(blockDownPuzzle.hWalls)) {
+                    for (let r = 0; r < blockDownPuzzle.hWalls.length; r++) {
+                        for (let c = 0; c < (blockDownPuzzle.hWalls[r]?.length || 0); c++) {
+                            if (blockDownPuzzle.hWalls[r][c]) hWalls[startR + r][startC + c] = true;
+                        }
+                    }
+                }
+                if (Array.isArray(blockDownPuzzle.vWalls)) {
+                    for (let r = 0; r < blockDownPuzzle.vWalls.length; r++) {
+                        for (let c = 0; c < (blockDownPuzzle.vWalls[r]?.length || 0); c++) {
+                            if (blockDownPuzzle.vWalls[r][c]) vWalls[startR + r][startC + c] = true;
+                        }
+                    }
+                }
+                if (blockDownPuzzle.wallMode === 'line') setWallMode('line');
+                stageMeta = {
+                    id: blockDownPuzzle.id || 'stage-1',
+                    name: blockDownPuzzle.name || 'Custom Stage',
+                    difficulty: blockDownPuzzle.difficulty || 'medium'
+                };
+                document.getElementById('inputStageId').value = stageMeta.id;
+                document.getElementById('inputStageName').value = stageMeta.name;
+                document.getElementById('selectStageDifficulty').value = stageMeta.difficulty;
+
+                renderPaletteUI();
+                updateMetricsAndExports();
+                redrawCanvas();
+                focusOnBoard();
+                triggerAutoSave();
+                document.getElementById('importModal').classList.add('hidden');
+                showToast(`Imported Block Down stage (${srcW}x${srcH})!`, "success");
+                return;
+            }
 
             if (matrix.length === 0) {
                 const lines = raw.split('\n').map(l => l.trim()).filter(l => l.length > 0 && !l.startsWith('//'));
@@ -1773,6 +2583,129 @@ Please write the game board loading and rendering logic. Each cell is either Voi
             }, 3000);
         }
 
+        // Built-in Ice-Slide Playtest Engine
+        function initPlaytestState() {
+            let player = null;
+            const blocks = [];
+            const targets = [];
+            const portals = [];
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const ent = entityGrid[r]?.[c];
+                    const tgt = targetGrid[r]?.[c];
+                    if (ent?.type === 'player') player = { r, c };
+                    else if (ent?.type === 'block') blocks.push({ r, c, color: ent.color });
+                    else if (ent?.type === 'portal') portals.push({ r, c, color: ent.color, dir: ent.dir || 'Right' });
+                    if (tgt?.color) targets.push({ r, c, color: tgt.color });
+                }
+            }
+            if (!player) {
+                showToast("Place a Player (P) before testing!", "warning");
+                return false;
+            }
+            playtestState = { player, blocks, targets, portals, won: false };
+            return true;
+        }
+
+        function togglePlaytest() {
+            const btn = document.getElementById('btnTogglePlaytest');
+            const label = document.getElementById('btnPlaytestText');
+            if (!isPlaytesting) {
+                if (!initPlaytestState()) return;
+                isPlaytesting = true;
+                if (btn) btn.className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-600 hover:bg-amber-500 border border-amber-400 text-white flex items-center gap-1.5 transition-colors";
+                if (label) label.innerText = "Exit Test";
+                showToast("Playtest ON — Arrows/WASD to move, R reset, Esc exit", "info");
+            } else {
+                isPlaytesting = false;
+                playtestState = null;
+                if (btn) btn.className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-600/60 text-emerald-300 flex items-center gap-1.5 transition-colors";
+                if (label) label.innerText = "Test Play";
+                showToast("Returned to Editor", "info");
+            }
+            redrawCanvas();
+        }
+
+        function isEdgeWallBlocked(r, c, dr, dc) {
+            if (dr === -1) return Boolean(hWalls[r]?.[c]);
+            if (dr === 1) return Boolean(hWalls[r + 1]?.[c]);
+            if (dc === -1) return Boolean(vWalls[r]?.[c]);
+            if (dc === 1) return Boolean(vWalls[r]?.[c + 1]);
+            return false;
+        }
+
+        function stepPlaytest(dr, dc) {
+            if (!playtestState || playtestState.won) return;
+            const curR = playtestState.player.r;
+            const curC = playtestState.player.c;
+            if (isEdgeWallBlocked(curR, curC, dr, dc)) return;
+            const nr = curR + dr;
+            const nc = curC + dc;
+            if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) return;
+            const terrain = grid[nr]?.[nc] ?? -1;
+            if (terrain === -1 || terrain === 1) return;
+
+            const blockIdx = playtestState.blocks.findIndex(b => b.r === nr && b.c === nc);
+            if (blockIdx === -1) {
+                playtestState.player = { r: nr, c: nc };
+                redrawCanvas();
+                return;
+            }
+
+            // Slide pushed block on ice until hitting wall/void/another block
+            let br = nr;
+            let bc = nc;
+            let curDr = dr;
+            let curDc = dc;
+            let steps = 0;
+            const dirMap = { Up: [-1, 0], Down: [1, 0], Left: [0, -1], Right: [0, 1] };
+
+            while (steps < 100) {
+                steps++;
+                if (isEdgeWallBlocked(br, bc, curDr, curDc)) break;
+                const nextR = br + curDr;
+                const nextC = bc + curDc;
+                if (nextR < 0 || nextR >= rows || nextC < 0 || nextC >= cols) break;
+                const nextT = grid[nextR]?.[nextC] ?? -1;
+                if (nextT === -1 || nextT === 1) break;
+                const hitBlock = playtestState.blocks.some((b, idx) => idx !== blockIdx && b.r === nextR && b.c === nextC);
+                if (hitBlock) break;
+
+                br = nextR;
+                bc = nextC;
+
+                // Portal check
+                const enteredPortal = playtestState.portals.find(p => p.r === br && p.c === bc);
+                if (enteredPortal) {
+                    const exitPortal = playtestState.portals.find(p => p.color === enteredPortal.color && (p.r !== br || p.c !== bc));
+                    if (exitPortal) {
+                        const exitBlocked = playtestState.blocks.some((b, idx) => idx !== blockIdx && b.r === exitPortal.r && b.c === exitPortal.c);
+                        if (!exitBlocked) {
+                            br = exitPortal.r;
+                            bc = exitPortal.c;
+                            const d = dirMap[exitPortal.dir];
+                            if (d) { curDr = d[0]; curDc = d[1]; }
+                        }
+                    }
+                }
+            }
+
+            if (br !== nr || bc !== nc) {
+                playtestState.blocks[blockIdx].r = br;
+                playtestState.blocks[blockIdx].c = bc;
+                playtestState.player = { r: nr, c: nc };
+
+                const allSolved = playtestState.targets.length > 0 && playtestState.targets.every(t =>
+                    playtestState.blocks.some(b => b.r === t.r && b.c === t.c && b.color === t.color)
+                );
+                if (allSolved) {
+                    playtestState.won = true;
+                    showToast("Stage Solved in Playtest! (Press R to reset or Esc to exit)", "success");
+                }
+                redrawCanvas();
+            }
+        }
+
         // Setup All Event Listeners
         function setupEventListeners() {
             // Pointer Down on Canvas
@@ -1794,6 +2727,18 @@ Please write the game board loading and rendering logic. Each cell is either Voi
                     currentMouseButton = e.button;
                     canvas.setPointerCapture(e.pointerId);
 
+                    if (wallMode === 'line') {
+                        const edge = screenToEdge(e.clientX, e.clientY);
+                        const isErase = (activeTool === 'eraser' || e.button === 2);
+                        const edgeHasWall = edge && ((edge.type === 'h' && hWalls[edge.r]?.[edge.c]) || (edge.type === 'v' && vWalls[edge.r]?.[edge.c]));
+                        if (edge && ((activeTool === 'brush' && activeTileId === 1) || (isErase && edge.dist < 0.3 && edgeHasWall))) {
+                            lastPaintedEdge = edge;
+                            handleEdgePaint(edge, isErase);
+                            return;
+                        }
+                    }
+
+                    lastPaintedEdge = null;
                     const pos = screenToGrid(e.clientX, e.clientY);
                     lastDrawPos = pos;
                     if (pos.valid) {
@@ -1816,6 +2761,7 @@ Please write the game board loading and rendering logic. Each cell is either Voi
                 }
 
                 const pos = screenToGrid(e.clientX, e.clientY);
+                hoverEdge = (wallMode === 'line') ? screenToEdge(e.clientX, e.clientY) : null;
                 if (pos.valid) {
                     hoverCell = { r: pos.r, c: pos.c };
                     document.getElementById('mouseCoords').innerText = `R: ${pos.r}, C: ${pos.c}`;
@@ -1824,6 +2770,15 @@ Please write the game board loading and rendering logic. Each cell is either Voi
                 }
 
                 if (isMouseDown && (activeTool === 'brush' || activeTool === 'eraser')) {
+                    if (wallMode === 'line' && hoverEdge) {
+                        const isErase = (activeTool === 'eraser' || currentMouseButton === 2);
+                        const edgeHasWall = (hoverEdge.type === 'h' && hWalls[hoverEdge.r]?.[hoverEdge.c]) || (hoverEdge.type === 'v' && vWalls[hoverEdge.r]?.[hoverEdge.c]);
+                        if ((activeTool === 'brush' && activeTileId === 1) || (isErase && hoverEdge.dist < 0.3 && (edgeHasWall || lastPaintedEdge))) {
+                            lastPaintedEdge = hoverEdge;
+                            handleEdgePaint(hoverEdge, isErase);
+                            return;
+                        }
+                    }
                     if (pos.valid) {
                         if (lastDrawPos && lastDrawPos.valid) {
                             drawLine(lastDrawPos.r, lastDrawPos.c, pos.r, pos.c, currentMouseButton === 2);
@@ -1883,6 +2838,10 @@ Please write the game board loading and rendering logic. Each cell is either Voi
                 }
             }, { passive: false });
 
+            // Wall Mode Toggle
+            document.getElementById('btnWallModeBlock')?.addEventListener('click', () => setWallMode('block'));
+            document.getElementById('btnWallModeLine')?.addEventListener('click', () => setWallMode('line'));
+
             // Focus & Board Actions
             document.getElementById('btnFocusBoard').addEventListener('click', focusOnBoard);
             document.getElementById('btnFocusBoardTop').addEventListener('click', focusOnBoard);
@@ -1890,11 +2849,18 @@ Please write the game board loading and rendering logic. Each cell is either Voi
             document.getElementById('btnRecenterBoard').addEventListener('click', recenterBoardInCanvas);
             document.getElementById('btnWrapWall').addEventListener('click', surroundBoardWithWall);
             document.getElementById('btnClearBoard').addEventListener('click', () => {
-                if (confirm("Clear all painted tiles on the board?")) {
+                if (confirm("Clear all painted tiles and walls on the board?")) {
                     pushUndoState();
                     for (let r = 0; r < rows; r++) {
-                        for (let c = 0; c < cols; c++) grid[r][c] = -1;
+                        for (let c = 0; c < cols; c++) {
+                            grid[r][c] = -1;
+                            targetGrid[r][c] = null;
+                            entityGrid[r][c] = null;
+                        }
                     }
+                    const edges = createEmptyEdgeWalls(rows, cols);
+                    hWalls = edges.h;
+                    vWalls = edges.v;
                     updateMetricsAndExports();
                     redrawCanvas();
                     triggerAutoSave();
@@ -2028,9 +2994,57 @@ Please write the game board loading and rendering logic. Each cell is either Voi
                 showToast("Copied AI prompt to clipboard!", "success");
             });
 
+            // Portal Direction & Stage Metadata Listeners
+            document.querySelectorAll('.portal-dir-btn').forEach(btn => {
+                btn.addEventListener('click', () => setPortalDir(btn.dataset.dir));
+            });
+
+            ['inputStageId', 'inputStageName', 'selectStageDifficulty'].forEach(elId => {
+                const el = document.getElementById(elId);
+                if (el) {
+                    el.addEventListener('input', () => {
+                        stageMeta = {
+                            id: document.getElementById('inputStageId').value,
+                            name: document.getElementById('inputStageName').value,
+                            difficulty: document.getElementById('selectStageDifficulty').value
+                        };
+                        updateExportOutput();
+                        triggerAutoSave();
+                    });
+                }
+            });
+
+            document.getElementById('btnTogglePlaytest').addEventListener('click', togglePlaytest);
+
             // Keyboard Shortcuts
             window.addEventListener('keydown', (e) => {
                 if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+
+                if (isPlaytesting) {
+                    if (e.key === 'Escape' || e.key.toLowerCase() === 't') {
+                        e.preventDefault();
+                        togglePlaytest();
+                        return;
+                    }
+                    if (e.key.toLowerCase() === 'r') {
+                        e.preventDefault();
+                        initPlaytestState();
+                        redrawCanvas();
+                        return;
+                    }
+                    const dirMap = {
+                        ArrowUp: { dr: -1, dc: 0 }, w: { dr: -1, dc: 0 },
+                        ArrowDown: { dr: 1, dc: 0 }, s: { dr: 1, dc: 0 },
+                        ArrowLeft: { dr: 0, dc: -1 }, a: { dr: 0, dc: -1 },
+                        ArrowRight: { dr: 0, dc: 1 }, d: { dr: 0, dc: 1 }
+                    };
+                    const move = dirMap[e.key] || dirMap[e.key.toLowerCase()];
+                    if (move) {
+                        e.preventDefault();
+                        stepPlaytest(move.dr, move.dc);
+                    }
+                    return;
+                }
 
                 if (e.code === 'Space' && !isSpacePressed) {
                     e.preventDefault();
@@ -2068,6 +3082,8 @@ Please write the game board loading and rendering logic. Each cell is either Voi
                     setActiveTool('picker');
                 } else if (e.key.toLowerCase() === 'h') {
                     setActiveTool('hand');
+                } else if (e.key.toLowerCase() === 't') {
+                    togglePlaytest();
                 }
             });
 
