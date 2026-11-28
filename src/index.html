@@ -1922,38 +1922,118 @@
         }
 
         // Transforms
+        function rotatePortalDir(dir, cw) {
+            const cwMap = { Up: 'Right', Right: 'Down', Down: 'Left', Left: 'Up' };
+            const ccwMap = { Up: 'Left', Left: 'Down', Down: 'Right', Right: 'Up' };
+            return (cw ? cwMap : ccwMap)[dir] || dir;
+        }
+
         function rotateGrid(cw = true) {
             const bbox = getBoardBoundingBox();
             if (bbox.empty) return;
 
-            pushUndoState();
             const minR = bbox.minR;
-            const maxR = bbox.maxR;
+            const maxR = Math.max(minR, bbox.maxR);
             const minC = bbox.minC;
-            const maxC = bbox.maxC;
+            const maxC = Math.max(minC, bbox.maxC);
 
-            const subH = bbox.height;
-            const subW = bbox.width;
-
-            const sub = [];
-            for (let r = minR; r <= maxR; r++) {
-                const row = [];
-                for (let c = minC; c <= maxC; c++) {
-                    row.push(grid[r][c]);
-                    grid[r][c] = -1;
-                }
-                sub.push(row);
-            }
-
+            const subH = maxR - minR + 1;
+            const subW = maxC - minC + 1;
             const rotatedH = subW;
             const rotatedW = subH;
+
+            if (rotatedH > rows || rotatedW > cols) {
+                showToast("Rotated board exceeds canvas dimensions", "warning");
+                return;
+            }
+
+            pushUndoState();
+
+            const sub = [];
+            const subTarget = [];
+            const subEntity = [];
+            for (let r = minR; r <= maxR; r++) {
+                const row = [];
+                const tRow = [];
+                const eRow = [];
+                for (let c = minC; c <= maxC; c++) {
+                    row.push(grid[r][c]);
+                    tRow.push(targetGrid[r][c]);
+                    eRow.push(entityGrid[r][c]);
+                    grid[r][c] = -1;
+                    targetGrid[r][c] = null;
+                    entityGrid[r][c] = null;
+                }
+                sub.push(row);
+                subTarget.push(tRow);
+                subEntity.push(eRow);
+            }
+
+            const subHWalls = [];
+            for (let r = 0; r <= subH; r++) {
+                const row = [];
+                for (let c = 0; c < subW; c++) {
+                    const hasWall = Boolean(hWalls[minR + r]?.[minC + c]);
+                    row.push(hasWall);
+                    if (hWalls[minR + r] && minC + c < cols) {
+                        hWalls[minR + r][minC + c] = false;
+                    }
+                }
+                subHWalls.push(row);
+            }
+
+            const subVWalls = [];
+            for (let r = 0; r < subH; r++) {
+                const row = [];
+                for (let c = 0; c <= subW; c++) {
+                    const hasWall = Boolean(vWalls[minR + r]?.[minC + c]);
+                    row.push(hasWall);
+                    if (vWalls[minR + r] && minC + c <= cols) {
+                        vWalls[minR + r][minC + c] = false;
+                    }
+                }
+                subVWalls.push(row);
+            }
+
             const rot = Array.from({ length: rotatedH }, () => Array(rotatedW).fill(-1));
+            const rotTarget = Array.from({ length: rotatedH }, () => Array(rotatedW).fill(null));
+            const rotEntity = Array.from({ length: rotatedH }, () => Array(rotatedW).fill(null));
+            const rotEdges = createEmptyEdgeWalls(rotatedH, rotatedW);
 
             for (let r = 0; r < subH; r++) {
                 for (let c = 0; c < subW; c++) {
                     const tr = cw ? c : (subW - 1 - c);
                     const tc = cw ? (subH - 1 - r) : r;
                     rot[tr][tc] = sub[r][c];
+                    rotTarget[tr][tc] = subTarget[r][c];
+                    const ent = subEntity[r][c];
+                    if (ent && ent.type === 'portal') {
+                        rotEntity[tr][tc] = { ...ent, dir: rotatePortalDir(ent.dir || 'Right', cw) };
+                    } else {
+                        rotEntity[tr][tc] = ent;
+                    }
+                }
+            }
+
+            for (let r = 0; r <= subH; r++) {
+                for (let c = 0; c < subW; c++) {
+                    if (!subHWalls[r][c]) continue;
+                    if (cw) {
+                        rotEdges.v[c][subH - r] = true;
+                    } else {
+                        rotEdges.v[subW - 1 - c][r] = true;
+                    }
+                }
+            }
+
+            for (let r = 0; r < subH; r++) {
+                for (let c = 0; c <= subW; c++) {
+                    if (!subVWalls[r][c]) continue;
+                    if (cw) {
+                        rotEdges.h[c][subH - 1 - r] = true;
+                    } else {
+                        rotEdges.h[subW - c][r] = true;
+                    }
                 }
             }
 
@@ -1965,6 +2045,24 @@
             for (let r = 0; r < rotatedH; r++) {
                 for (let c = 0; c < rotatedW; c++) {
                     grid[startR + r][startC + c] = rot[r][c];
+                    targetGrid[startR + r][startC + c] = rotTarget[r][c];
+                    entityGrid[startR + r][startC + c] = rotEntity[r][c];
+                }
+            }
+
+            for (let r = 0; r <= rotatedH; r++) {
+                for (let c = 0; c < rotatedW; c++) {
+                    if (rotEdges.h[r][c] && hWalls[startR + r]) {
+                        hWalls[startR + r][startC + c] = true;
+                    }
+                }
+            }
+
+            for (let r = 0; r < rotatedH; r++) {
+                for (let c = 0; c <= rotatedW; c++) {
+                    if (rotEdges.v[r][c] && vWalls[startR + r]) {
+                        vWalls[startR + r][startC + c] = true;
+                    }
                 }
             }
 
